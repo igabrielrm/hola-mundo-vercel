@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hola Mundo PaaS — Vercel | Ioshua Rosero</title>
+  <meta name="description" content="Dashboard interactivo de despliegue PaaS en Vercel - Proyecto ESPACIO GPWP-139" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 76 65" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M37.5274 0L75.0548 65H0L37.5274 0Z" fill="currentColor"/>
+        </svg>
+      </div>
+      <div>
+        <p class="brand-kicker">Despliegue PaaS</p>
+        <h1>Hola Mundo en <span class="accent">Vercel</span></h1>
+      </div>
+    </div>
+    <div class="env-badge" id="envBadge" title="Ambiente detectado automáticamente">
+      <span class="env-dot" id="envDot"></span>
+      <span class="env-label">Ambiente:</span>
+      <strong id="envName">Detectando...</strong>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero card">
+      <div class="hero-text">
+        <p class="eyebrow">GPWP-139 · Investigación y despliegue práctico PaaS</p>
+        <h2>Proyecto <span class="gradient-text">ESPACIO</span></h2>
+        <p class="hero-desc">
+          Dashboard interactivo para demostrar despliegue continuo en Vercel.
+          Incluye detección de ambiente, simulador de costos y checklist de rúbrica para la exposición.
+        </p>
+        <div class="meta-pills">
+          <span class="pill">👤 Ioshua Rosero</span>
+          <span class="pill">🐙 igabrielrm</span>
+          <span class="pill" id="deployDatePill">📅 --</span>
+          <span class="pill" id="hostPill">🌐 --</span>
+        </div>
+      </div>
+      <div class="hero-side">
+        <div class="status-card">
+          <p class="status-label">Estado del despliegue</p>
+          <div class="status-value">
+            <span class="pulse"></span>
+            <span>Activo</span>
+          </div>
+          <p class="status-sub" id="envDescription">Verificando ambiente...</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <p class="eyebrow">Herramienta funcional</p>
+            <h3>Calculadora de costos / cuotas PaaS</h3>
+          </div>
+          <span class="chip">Interactiva</span>
+        </div>
+        <p class="muted">Simula el consumo mensual y compara si conviene Vercel Hobby, Vercel Pro o una base en AWS Elastic Beanstalk (EC2).</p>
+
+        <div class="sliders">
+          <div class="slider-group">
+            <div class="slider-label">
+              <label for="visits">Visitas mensuales</label>
+              <output id="visitsOut">50,000</output>
+            </div>
+            <input type="range" id="visits" min="1000" max="500000" step="1000" value="50000" />
+            <div class="slider-scale"><span>1K</span><span>500K</span></div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-label">
+              <label for="transfer">Transferencia de datos (GB/mes)</label>
+              <output id="transferOut">20 GB</output>
+            </div>
+            <input type="range" id="transfer" min="1" max="500" step="1" value="20" />
+            <div class="slider-scale"><span>1 GB</span><span>500 GB</span></div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-label">
+              <label for="execHours">Horas de ejecución dinámica (equiv.)</label>
+              <output id="execHoursOut">2 h</output>
+            </div>
+            <input type="range" id="execHours" min="0" max="100" step="1" value="2" />
+            <div class="slider-scale"><span>0 h</span><span>100 h</span></div>
+          </div>
+        </div>
+
+        <div class="results" id="costResults">
+          <div class="result-box" id="hobbyBox">
+            <div class="result-top">
+              <span class="result-name">Vercel Hobby</span>
+              <span class="result-price">$0</span>
+            </div>
+            <p class="result-plan">Free / personal</p>
+            <p class="result-verdict" id="hobbyVerdict">--</p>
+            <div class="meter"><div class="meter-bar" id="hobbyMeter"></div></div>
+            <p class="meter-text" id="hobbyMeterText"></p>
+          </div>
+
+          <div class="result-box" id="proBox">
+            <div class="result-top">
+              <span class="result-name">Vercel Pro</span>
+              <span class="result-price" id="proPrice">$20</span>
+            </div>
+            <p class="result-plan">Pago / comercial</p>
+            <p class="result-verdict" id="proVerdict">--</p>
+            <div class="meter"><div class="meter-bar pro" id="proMeter"></div></div>
+            <p class="meter-text" id="proMeterText"></p>
+          </div>
+
+          <div class="result-box" id="ebBox">
+            <div class="result-top">
+              <span class="result-name">AWS EB (EC2)</span>
+              <span class="result-price" id="ebPrice">~$12</span>
+            </div>
+            <p class="result-plan">Pagas infraestructura</p>
+            <p class="result-verdict" id="ebVerdict">--</p>
+            <div class="meter"><div class="meter-bar eb" id="ebMeter"></div></div>
+            <p class="meter-text" id="ebMeterText"></p>
+          </div>
+        </div>
+        <p class="disclaimer">*Estimación educativa basada en cuotas públicas (Hobby: 100 GB transferencia, 1M invocaciones, 4 CPU-hrs). EB: costo base aproximado por recursos (instancia + storage + IP). No incluye impuestos ni sobreuso real.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <p class="eyebrow">Apoyo para exposición</p>
+            <h3>Checklist de rúbrica (6 criterios)</h3>
+          </div>
+          <span class="chip chip-alt" id="progressChip">0/6</span>
+        </div>
+        <p class="muted">Marca cada criterio cuando lo hayas explicado o demostrado en clase.</p>
+
+        <div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+
+        <ul class="checklist" id="checklist">
+          <li>
+            <label class="check-item">
+              <input type="checkbox" data-key="c1" />
+              <span class="checkmark"></span>
+              <span class="check-text"><strong>1. Definición y funcionamiento</strong><small>Arquitectura, abstracción (servidores, balanceo, SSL, builds) y diferencia vs IaaS (EC2).</small></span>
+            </label>
+          </li>
+          <li>
+            <label class="check-item">
+              <input type="checkbox" data-key="c2" />
+              <span class="checkmark"></span>
+              <span class="check-text"><strong>2. Matriz verificada (✓ / ✗)</strong><small>Lenguajes, escalado, CI/CD GitHub, BD, Docker, dominio/SSL, variables de entorno.</small></span>
+            </label>
+          </li>
+          <li>
+            <label class="check-item">
+              <input type="checkbox" data-key="c3" />
+              <span class="checkmark"></span>
+              <span class="check-text"><strong>3. Costos y planes</strong><small>Hobby/Free vs Pro/pago y límites técnicos reales.</small></span>
+            </label>
+          </li>
+          <li>
+            <label class="check-item">
+              <input type="checkbox" data-key="c4" />
+              <span class="checkmark"></span>
+              <span class="check-text"><strong>4. Casos de uso</strong><small>Cuándo elegir/no elegir y comparación con ESPACIO (EC2 + S3).</small></span>
+            </label>
+          </li>
+          <li>
+            <label class="check-item">
+              <input type="checkbox" data-key="c5" />
+              <span class="checkmark"></span>
+              <span class="check-text"><strong>5. Hola Mundo activo (URL en vivo)</strong><small>Despliegue público funcionando en Vercel.</small></span>
+            </label>
+          </li>
+          <li>
+            <label class="check-item">
+              <input type="checkbox" data-key="c6" />
+              <span class="checkmark"></span>
+              <span class="check-text"><strong>6. GitHub + ambientes QA/PROD</strong><small>Ramas <code>qa</code> (Preview) y <code>main</code> (Production) con despliegue continuo.</small></span>
+            </label>
+          </li>
+        </ul>
+
+        <div class="check-actions">
+          <button class="btn btn-ghost" id="resetChecklist" type="button">Reiniciar checklist</button>
+          <span class="save-note" id="saveNote">Se guarda en este navegador</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="card foot-card">
+      <div>
+        <p class="eyebrow">Evidencia técnica</p>
+        <h3>Datos del entorno</h3>
+      </div>
+      <div class="env-grid">
+        <div class="env-item"><span class="k">Plataforma</span><span class="v">Vercel (PaaS)</span></div>
+        <div class="env-item"><span class="k">Proyecto</span><span class="v">ESPACIO — GPWP-139</span></div>
+        <div class="env-item"><span class="k">Autor</span><span class="v">Ioshua Rosero (igabrielrm)</span></div>
+        <div class="env-item"><span class="k">Ambiente detectado</span><span class="v" id="envDetail">--</span></div>
+        <div class="env-item"><span class="k">Fuente detección</span><span class="v" id="envSource">--</span></div>
+        <div class="env-item"><span class="k">Hostname</span><span class="v" id="hostnameValue">--</span></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Hecho para la tarea PaaS (GPWP-139) · Vercel · <span id="year"></span></p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
